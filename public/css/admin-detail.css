@@ -1,0 +1,38 @@
+/* Acciones compartidas por la ficha y la confirmación de borrado. */
+.jd-back {display:block;margin-bottom:10px;font-size:13px;color:#62564f}
+.jd-btn {display:inline-flex;align-items:center;justify-content:center;min-width:110px;padding:11px 20px;background:white;border:1px solid #ded9d3;border-radius:10px;font-size:14px;font-weight:500}
+.jd-primary {background:#591d25;border-color:#591d25;color:white}
+.jd-btn:hover,.jd-back:hover {filter:brightness(.92);text-decoration:underline}
+/* Galería e información en dos columnas que se apilan en pantallas estrechas. */
+.jd-detail {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;font-size:14px;overflow-wrap:anywhere}
+.jd-detail section,#jd-delete {background:white;border-radius:12px;padding:22px;box-shadow:0 6px 22px #591d250a}
+.jd-cover,.jd-thumbs>* {display:grid;place-items:center;position:relative;overflow:hidden;background:#f5f2eb;border-radius:9px;color:#746962}
+.jd-cover {aspect-ratio:1.2}
+.jd-cover img,.jd-thumbs img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f5f2eb}
+.jd-thumbs {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.jd-thumbs>* {aspect-ratio:1.16;border:1px solid #dedad4}
+.jd-thumbs [aria-pressed=true] {border:2px solid #591d25}
+.jd-thumbs a {align-content:center;border:1px dashed #591d25;color:#591d25;font-size:13px}
+.jd-thumbs b {font-size:22px;line-height:1}
+.jd-detail h2,#jd-delete h2 {font-size:18px;font-weight:500;margin-bottom:10px}
+.jd-detail dl div {display:grid;grid-template-columns:40% 1fr;padding:13px 0;border-bottom:1px solid #f1eeeb}
+.jd-detail dt,.jd-detail h3 {color:#766b62;font-size:11px;text-transform:uppercase;letter-spacing:.04em;align-self:center}
+.jd-detail dl {margin-bottom:20px}
+.jd-description {margin:6px 0 20px;white-space:pre-line;min-height:60px}
+.jd-state,.jd-toggle {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.jd-state {border-top:1px solid #eee8e2;padding:17px 0}
+.jd-state span {background:#eee9e2;border-radius:16px;padding:3px 12px;color:#591d25;font-size:12px}
+.jd-toggle,.jd-toggle input {cursor:pointer}
+.jd-toggle input {appearance:none;width:38px;height:21px;border-radius:22px;background:#908883;padding:3px;flex-shrink:0}
+.jd-toggle input:checked {background:#591d25}
+.jd-toggle input:before {content:"";display:block;width:15px;height:15px;background:white;border-radius:50%}
+.jd-toggle input:checked:before {transform:translateX(17px)}
+.jd-toggle input:disabled {opacity:.55}
+.jd-detail small,#jd-warning {color:#706761}
+#jd-delete {position:fixed;inset:0;margin:auto;width:min(400px,92vw);height:fit-content;padding:28px;border:none;overflow-wrap:anywhere;color:#241e1b;z-index:100}
+#jd-delete::backdrop {background:rgb(24 15 11 / 42%)}
+#jd-warning {font-size:14px;line-height:1.5}
+#jd-delete form {display:flex;justify-content:flex-end;gap:10px;margin-top:28px;flex-wrap:wrap}
+#jd-delete .jd-btn {min-width:0}
+/* La consulta de medios adapta la ficha al ancho disponible sin tener que medir la ventana desde JavaScript. */
+@media(max-width:950px){.jd-detail{grid-template-columns:minmax(0,1fr)}.jd-detail section{padding:16px}}

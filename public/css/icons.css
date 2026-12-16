@@ -1,0 +1,68 @@
+/* Solo los iconos que usa Ciro. Se conservan las fuentes de Font Awesome Free 6.5.1
+   del CDN original. Licencia de las fuentes OFL 1.1 https://fontawesome.com/license/free */
+/* Registrar la fuente con un nombre propio permite aplicarla solo a los iconos y mantener la tipografía del texto. */
+@font-face {
+    font-family: "Ciro solid";
+    src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-solid-900.woff2") format("woff2");
+    font-display: block;
+}
+@font-face {
+    font-family: "Ciro regular";
+    src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-regular-400.woff2") format("woff2");
+    font-display: block;
+}
+@font-face {
+    font-family: "Ciro brands";
+    src: url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/webfonts/fa-brands-400.woff2") format("woff2");
+    font-display: block;
+}
+.fa-solid, .fa-regular, .fa-brands {
+    display: inline-block;
+    font-family: "Ciro solid";
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+}
+.fa-regular { font-family: "Ciro regular"; }
+.fa-brands { font-family: "Ciro brands"; }
+.fa-spin { animation: ciro-spin 2s linear infinite; }
+@keyframes ciro-spin { to { transform: rotate(360deg); } }
+
+/* Cada código identifica un dibujo en la fuente que selecciona la clase anterior. */
+.fa-arrow-left::before { content: "\f060"; }
+.fa-arrow-right::before { content: "\f061"; }
+.fa-arrow-right-from-bracket::before { content: "\f08b"; }
+.fa-bars::before { content: "\f0c9"; }
+.fa-box::before { content: "\f466"; }
+.fa-box-open::before { content: "\f49e"; }
+.fa-check::before { content: "\f00c"; }
+.fa-check-circle::before { content: "\f058"; }
+.fa-chevron-down::before { content: "\f078"; }
+.fa-circle-check::before { content: "\f058"; }
+.fa-circle-exclamation::before { content: "\f06a"; }
+.fa-credit-card::before { content: "\f09d"; }
+.fa-gear::before { content: "\f013"; }
+.fa-gem::before { content: "\f3a5"; }
+.fa-instagram::before { content: "\f16d"; }
+.fa-linkedin::before { content: "\f08c"; }
+.fa-location-dot::before { content: "\f3c5"; }
+.fa-lock::before { content: "\f023"; }
+.fa-magnifying-glass::before { content: "\f002"; }
+.fa-mobile-alt::before { content: "\f3cd"; }
+.fa-paypal::before { content: "\f1ed"; }
+.fa-phone::before { content: "\f095"; }
+.fa-plus::before { content: "\2b"; }
+.fa-ring::before { content: "\f70b"; }
+.fa-sliders::before { content: "\f1de"; }
+.fa-spinner::before { content: "\f110"; }
+.fa-star::before { content: "\f005"; }
+.fa-store::before { content: "\f54e"; }
+.fa-trash-can::before { content: "\f2ed"; }
+.fa-triangle-exclamation::before { content: "\f071"; }
+.fa-university::before { content: "\f19c"; }
+.fa-user::before { content: "\f007"; }
+.fa-x-twitter::before { content: "\e61b"; }
+.fa-xmark::before { content: "\f00d"; }
+.fa-youtube::before { content: "\f167"; }

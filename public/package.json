@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/styles.css --minify | node build-css.cjs",
+    "watch:css": "node --watch-path=src/styles.css --watch-path=../view --watch-path=../app --watch-path=js watch-css.cjs"
+  },
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "ecc-universal": "^2.2.3",
+    "tailwindcss": "^4.3.3"
+  }
+}

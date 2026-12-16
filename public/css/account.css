@@ -1,0 +1,73 @@
+/* Aspecto del menú de la cuenta. La posición que depende del botón se calcula en account.js. */
+.account-trigger {
+    /* Flex mantiene el icono y el nombre alineados aunque el texto cambie de longitud. */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    height: 36px;
+    border-radius: 6px;
+    background: #5c1d24;
+    color: white;
+    font: 400 14px Inter, sans-serif;
+    cursor: pointer;
+}
+.account-trigger span, .account-identity strong, .account-identity small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.account-trigger span { max-width: 150px; }
+.account-trigger small { display: none; }
+.account-trigger img { transform: rotate(180deg); }
+.account-trigger:has(+ :popover-open) img { transform: none; }
+#account-panel {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 8px;
+    width: min(288px, 100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    border: 1px solid #cec2b4;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 8px 24px #00000029;
+    font: 400 14px/normal Inter, sans-serif;
+    color: #1f1f1f;
+}
+#account-panel:popover-open { display: flex; flex-direction: column; gap: 2px; }
+#account-panel > * { flex-shrink: 0; }
+.account-identity, #account-panel a, .account-locale {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.account-identity { padding: 8px 8px 12px; }
+.account-identity > div { min-width: 0; }
+.account-identity strong { font-weight: 500; margin-bottom: 2px; }
+.account-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ded4ca;
+    color: #5c1d24;
+    font-weight: 600;
+}
+#account-panel small { font-size: 12px; color: #828282; }
+.account-locale small { margin-left: auto; white-space: nowrap; }
+#account-panel hr { border: 0; height: 1px; background: #cec2b4; margin: 0; }
+#account-panel a, .account-locale { min-height: 38px; padding: 10px 12px; border-radius: 8px; }
+#account-panel a:last-child { color: #5c1d24; }
+#account-panel a:hover, #account-panel a:focus-visible,
+#account-panel:not(:has(a:hover, a:focus-visible)) a:first-of-type { background: #f3eee8; }
+.account-trigger:focus-visible, #account-panel a:focus-visible { outline: 2px solid #5c1d24; outline-offset: 1px; }
+@media (max-width: 760px) {
+    .account-trigger span { display: none; }
+    .account-trigger small { display: block; font-size: 13px; }
+    .account-trigger { padding: 0 10px; }
+}

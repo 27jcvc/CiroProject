@@ -1,0 +1,14 @@
+# FIX: evitar versionar credenciales y artefactos generados.
+# config/.env contiene credenciales de BD y config/.jwt_secret la clave de firma JWT.
+config/.env
+config/.recaptcha.ini
+config/.jwt_secret
+
+# Dependencias y artefactos de Node/Tailwind
+public/node_modules/
+public/package-lock.json
+
+# Logs y temporales
+*.log
+.DS_Store
+Thumbs.db

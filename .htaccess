@@ -1,0 +1,215 @@
+# ==============================================================================
+# .htaccess - ProjectCiro (Apache)
+# ==============================================================================
+
+# Codificación por defecto y archivo de entrada principal
+AddDefaultCharset UTF-8
+DirectoryIndex index.php
+
+# Desactivar listado de directorios y negociación de contenido (MultiViews)
+# Desactivar MultiViews evita que Apache intente resolver una ruta por similitud de nombre antes
+# de aplicar la reescritura.
+Options -Indexes -MultiViews
+
+# ------------------------------------------------------------------------------
+# 1. REESCRITURA DE URLs (mod_rewrite)
+# ------------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # --------------------------------------------------------------
+    # REDIRIGIR RAÍZ A action=home (cuando no hay action en la URL)
+    # --------------------------------------------------------------
+    RewriteRule ^$ index.php?action=home [L,QSA]
+
+    # --------------------------------------------------------------
+    # FORZAR HTTPS (descomentar en producción con certificado SSL válido)
+    # --------------------------------------------------------------
+    # RewriteCond %{HTTPS} !=on
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # --------------------------------------------------------------
+    # PROTECCIÓN CONTRA HOTLINKING DE IMÁGENES
+    # --------------------------------------------------------------
+    # Permite mostrar imágenes solo si el Referer está en la whitelist
+    # o si no hay Referer (acceso directo desde barra de direcciones)
+    # 
+    # Cambia 'tudominio.com' por tu dominio real
+    # Añade más dominios a la whitelist según necesites (CDN, subdominios, etc.)
+    RewriteCond %{HTTP_REFERER} !^$
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?tudominio\.com [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?subdominio\.tudominio\.com [NC]
+    # Añade aquí más dominios permitidos (ej. Google Images, tu CDN, etc.)
+    # RewriteCond %{HTTP_REFERER} !^https?://(www\.)?cdn\.tudominio\.com [NC]
+    # FIX: en local las páginas envían Referer http://localhost/... y esta regla
+    # bloqueaba todas las imágenes con 403 (login, tienda, avatares). Se permite
+    # el desarrollo local; en producción se siguen bloqueando referers externos.
+    RewriteCond %{HTTP_REFERER} !^https?://(localhost|127\.0\.0\.1)(:\d+)?(/|$) [NC]
+    RewriteRule \.(jpg|jpeg|png|gif|webp|svg|ico)$ - [F,NC,L]
+
+    # --------------------------------------------------------------
+    # BLOQUEAR ACCESO WEB A ARCHIVOS Y CARPETAS OCULTAS/SENSIBLES
+    # --------------------------------------------------------------
+    # Permitir .well-known (para Let's Encrypt, etc.)
+    RewriteCond %{REQUEST_URI} "!(^|/)\.well-known/([^./]+./?)+$" [NC]
+    # Bloquear .git, .env, .github, .htaccess, .htpasswd, etc.
+    RewriteRule "(^|/)\." - [F,L]
+
+    # --------------------------------------------------------------
+    # BLOQUEAR ACCESO HTTP DIRECTO A CARPETAS INTERNAS DEL MVC
+    # --------------------------------------------------------------
+    # PHP sigue pudiendo usar require_once/include normalmente
+    RewriteRule ^(app|config|lib|model|view|tests|public/node_modules)(/|$) - [F,L]
+
+    # --------------------------------------------------------------
+    # COMPATIBILIDAD CON ENLACES INTERNOS DETECTADOS EN LAS VISTAS
+    # --------------------------------------------------------------
+    # Redirige index.html a index.php (usado en ShopView.php)
+    RewriteRule ^index\.html$ index.php [L,NC]
+    # Resuelve rutas como "images/imageLogin.jpeg" hacia "public/images/..."
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^images/(.*)$ public/images/$1 [L,NC]
+
+    # --------------------------------------------------------------
+    # ELIMINAR BARRA FINAL EN URLs QUE NO SEAN DIRECTORIOS REALES
+    # --------------------------------------------------------------
+    # (evita que se rompan rutas relativas como ./public/src/output.css)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.+)/$ $1 [R=301,L]
+
+    # --------------------------------------------------------------
+    # API REST (ApiController)
+    # --------------------------------------------------------------
+    # FIX: no había ninguna regla para /api/...; las peticiones a la API nunca llegaban a index.php?action=api y devolvían 404 de Apache. ApiController sigue leyendo REQUEST_URI para resolver el endpoint.
+    # FIX: al reescribir internamente, Apache descartaba la cabecera Authorization y todos los endpoints JWT devolvían 401. E=HTTP_AUTHORIZATION la conserva.
+    RewriteRule ^api(/.*)?$ index.php?action=api [L,QSA,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # --------------------------------------------------------------
+    # URLs AMIGABLES PARA EL FRONT CONTROLLER (index.php -> MainController.php)
+    # --------------------------------------------------------------
+    # Permite usar /shop, /login, /register, /home además de index.php?action=...
+    # [QSA] conserva parámetros GET como ?p=2&qt_pagines=12
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([a-zA-Z0-9_-]+)$ index.php?action=$1 [L,QSA]
+
+    # Rutas inexistentes con varios segmentos.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^.+$ index.php?action=not-found [L]
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 2. PROTECCIÓN DE ARCHIVOS SENSIBLES (capa adicional si mod_rewrite falla)
+# ------------------------------------------------------------------------------
+<FilesMatch "(^\.env|\.sql|\.log|\.md|\.json|\.lock|\.ya?ml|\.bak|\.sh|\.ini)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ------------------------------------------------------------------------------
+# 3. CABECERAS DE SEGURIDAD AVANZADAS
+# ------------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # Evita MIME sniffing (el navegador respeta Content-Type declarado)
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Previene clickjacking (página no se puede incrustar en iframe externo)
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Política de referrer: envía origen solo en mismo origen / HTTPS
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # HSTS (HTTP Strict Transport Security) - SOLO EN PRODUCCIÓN CON SSL VÁLIDO
+    # Fuerza HTTPS durante 1 año (31536000 seg), incluye subdominios, preload
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    
+    # Content Security Policy (CSP) - AJUSTAR SEGÚN TUS NECESIDADES
+    # Esta política es restrictiva: solo permite recursos del mismo origen
+    # + Google Fonts, FontAwesome, Unsplash (imagen registro)
+    # Header always set Content-Security-Policy "default-src 'self'; \
+    #     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; \
+    #     font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; \
+    #     script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; \
+    #     img-src 'self' data: https://images.unsplash.com; \
+    #     connect-src 'self'; \
+    #     frame-ancestors 'self'; \
+    #     base-uri 'self'; \
+    #     form-action 'self';"
+    
+    # Permisos / Feature Policy (desactiva APIs no necesarias)
+    Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+    
+    # Eliminar cabecera X-Powered-By (oculta que usas PHP)
+    Header unset X-Powered-By
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 4. RENDIMIENTO: COMPRESIÓN GZIP Y CACHÉ DE RECURSOS ESTÁTICOS
+# ------------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType application/x-javascript "access plus 1 week"
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 5. CONFIGURACIÓN PHP (solo si PHP corre como módulo Apache mod_php)
+# ------------------------------------------------------------------------------
+# NOTA: En PHP-FPM (común en hosting moderno) estas directivas NO funcionan aquí.
+# Usa .user.ini o php.ini en la raíz del proyecto (ver archivo .user.ini)
+<IfModule mod_php.c>
+    # Desarrollo: ver errores
+    php_flag display_errors On
+    php_flag log_errors On
+    php_value error_log "C:/xampp/php/logs/php_error.log"
+    
+    # open_basedir: AJUSTA LA RUTA ABSOLUTA A TU PROYECTO
+    php_value open_basedir "C:/xampp/htdocs/ProjectCiro;C:/xampp/tmp;C:/Windows/Temp"
+    
+    # Desactivar inclusión remota
+    php_flag allow_url_include Off
+    php_flag allow_url_fopen Off
+    
+    # Sesiones: SECURE=OFF en localhost (sin HTTPS)
+    php_flag session.cookie_secure Off
+    php_flag session.cookie_httponly On
+    php_flag session.use_strict_mode On
+    php_value session.cookie_samesite "Lax"
+    
+    # Ocultar versión PHP
+    php_flag expose_php Off
+    
+    # Límites
+    php_value max_execution_time 30
+    php_value max_input_time 30
+    php_value memory_limit 128M
+    php_value post_max_size 32M
+    php_value upload_max_filesize 5M
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 6. BLOQUEO DE BOTS MALICIOSOS BÁSICO (opcional)
+# ------------------------------------------------------------------------------
+# <IfModule mod_rewrite.c>
+#     RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|nmap|dirbuster|gobuster|w3af|acunetix) [NC,OR]
+#     RewriteCond %{QUERY_STRING} (union.*select|select.*from|insert.*into|delete.*from|drop.*table) [NC]
+#     RewriteRule ^ - [F,L]
+# </IfModule>

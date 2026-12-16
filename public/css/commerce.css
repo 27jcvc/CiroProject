@@ -1,0 +1,74 @@
+/* Elementos compartidos de compra y favoritos. Drawers.php contiene los paneles y el aviso para visitantes. */
+.commerce-action {
+    display: inline-flex;
+    /* La posición relativa proporciona una referencia local para colocar el contador sobre su propio botón. */
+    position: relative;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.commerce-action:focus-visible { outline: 2px solid #5c1d24; outline-offset: 4px; }
+.commerce-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 16px;
+    font: 500 10px/1 Inter, sans-serif;
+    background: #5c1d24;
+    color: white;
+}
+.commerce-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex: none;
+    width: max(16px, 1.15em);
+    height: max(16px, 1.15em);
+    background-color: currentColor;
+    mask: var(--commerce-image) center / contain no-repeat;
+}
+.commerce-heart { --commerce-image: url('../images/site/heart.svg'); }
+.commerce-cart { --commerce-image: url('../images/site/cart.svg'); }
+:is([data-wishlist-btn], [data-fav])[aria-pressed="true"] {
+    background-color: #5c1d24;
+    color: white;
+}
+@media (max-width: 480px) {
+    .commerce-action + .commerce-action { margin-left: 4px; }
+}
+
+/* Diálogo de acceso y confirmaciones compartidas por la tienda y las fichas. */
+#auth-modal.hidden,#cart-overlay.hidden,#wishlist-overlay.hidden {display:none}
+#cart-drawer.invisible,#wishlist-drawer.invisible {visibility:hidden;pointer-events:none}
+#auth-modal:not(.hidden) {display:grid;place-items:center;position:fixed;inset:0;z-index:110;padding:16px}
+#auth-modal-overlay {position:absolute;inset:0;background:#1a0a0d88}
+#auth-modal section {position:relative;width:min(460px,100%);max-height:90dvh;overflow:auto;background:white;border-radius:16px;text-align:center;padding:36px 32px;color:#292929;box-shadow:0 12px 48px #29120f33}
+#auth-modal-close {position:absolute;right:18px;top:14px;font-size:28px;width:36px}
+#auth-modal button {cursor:pointer}
+#auth-modal section>span {display:grid;place-items:center;margin:auto;background:#5c1d24;color:white;border-radius:50%;width:64px;height:64px;font-size:30px}
+#auth-modal h2 {margin:16px 0 12px;font:italic 500 24px/1.2 Inter,sans-serif}
+#auth-modal p {font:14px/1.3 Inter,sans-serif;color:#746b63;margin:0 auto 32px;max-width:320px}
+#auth-modal a {display:grid;place-items:center;height:46px;border:1px solid #ded4ca;border-radius:12px;font-size:14px;margin:12px 0}
+#auth-modal a:first-of-type {color:white;background:#5c1d24;border-color:#5c1d24}
+#auth-modal [data-auth-close] {font-size:13px;color:#5c1d24;margin-top:6px}
+#toast-container.product-notices {position:fixed;top:92px;bottom:auto;right:clamp(12px,5vw,76px);width:min(364px,92vw);z-index:95}
+.product-notices .commerce-notice {display:flex;align-items:flex-start;border:1px solid #cdbfb1;border-radius:14px;max-width:none;padding:22px 24px;background:#f4efe9;color:#292929;box-shadow:0 10px 32px #271a1540}
+.commerce-notice>span {font:italic 500 18px/1.3 Inter,sans-serif;flex:1}
+.commerce-notice>span:before {content:"";display:inline-block;width:10px;height:10px;background:#5c1d24;border-radius:50%;margin-right:10px}
+.commerce-notice small {font:14px/1.4 Inter,sans-serif;margin:14px 0}
+.product-notices .commerce-notice span button {width:100%;margin:0;padding:13px 4px;color:#5c1d24;border:1.5px solid #5c1d24;border-radius:6px;font:500 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.product-notices .commerce-notice span button+button {margin-top:8px;border:none;padding:3px}
+.product-notices .commerce-notice>button {position:absolute;right:12px;top:8px;color:#5c1d24;cursor:pointer}
+.product-gallery {display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+.product-gallery img {aspect-ratio:1;width:100%;object-fit:cover}
+.product-gallery [aria-pressed=true] {outline:2px solid #5c1d24;outline-offset:2px}

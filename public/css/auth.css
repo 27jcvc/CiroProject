@@ -1,0 +1,43 @@
+/* Presentación de las pantallas de acceso, registro y recuperación de cuenta. */
+.form-message {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+/* El selector de atributo permite cambiar el aspecto del aviso desde JavaScript actualizando solo el estado. */
+.form-message[data-state="error"] {
+    color: #7a1c1c;
+    border-color: #7a1c1c;
+    background: #fbecec;
+}
+
+.form-message[data-state="success"] {
+    color: #1d5c2a;
+    border-color: #1d5c2a;
+    background: #edf7ef;
+}
+
+.form-message[hidden] {
+    display: none;
+}
+
+.form-help {
+    margin-top: 0.25rem;
+    font-size: 0.6875rem;
+    color: #3C3734;
+}
+
+.form-error {
+    margin-top: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #7a1c1c;
+}
+
+.form-error[hidden] {
+    display: none;
+}

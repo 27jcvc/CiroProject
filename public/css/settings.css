@@ -1,0 +1,50 @@
+/* Presentación de las secciones de configuración del cliente y sus controles de edición. */
+/* Las consultas de contenedor responden al ancho del panel, que también depende del espacio ocupado por la navegación lateral. */
+.settings-panel { container-type: inline-size; }
+.settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    max-width: 576px;
+    margin: 0 auto 32px;
+    padding: 6px;
+    background: white;
+    border: 1px solid #e8dfd7;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px #4520160a;
+}
+.settings-tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 8px;
+    border-radius: 10px;
+    color: #514842;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    transition: background-color .16s, color .16s;
+}
+.settings-tabs a:last-child { color: #933835; }
+.settings-tabs a:hover { background: #f6f1ec; color: #5c1d24; }
+.settings-tabs a:last-child:hover { background: #fff0ed; }
+.settings-tabs a[aria-current="page"],
+.settings-tabs a[aria-current="page"]:hover {
+    background: #5c1d24;
+    color: white;
+    box-shadow: 0 2px 5px #5c1d2430;
+}
+.settings-tabs a:focus-visible { outline: 2px solid #5c1d24; outline-offset: 2px; }
+@container (max-width: 500px) {
+    .settings-tabs a { flex-direction: column; font-size: 13px; gap: 6px; }
+}
+@container (max-width: 390px) {
+    .settings-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 24px; }
+    .settings-tabs a { flex-direction: row; padding-inline: 4px; }
+    .settings-tabs a:last-child { grid-column: 1 / -1; }
+}
+@container (max-width: 300px) {
+    .settings-tabs a { flex-direction: column; }
+}

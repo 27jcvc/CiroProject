@@ -1,0 +1,10 @@
+{
+    "name": "27jcvc/projectciro",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo_mysql": "*",
+        "ext-mbstring": "*",
+        "ext-fileinfo": "*"
+    }
+}
